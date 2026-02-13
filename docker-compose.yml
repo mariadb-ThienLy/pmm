@@ -1,0 +1,123 @@
+version: '3.8'
+
+services:
+  pmm-server:
+    image: percona/pmm-server:latest
+    container_name: pmm-server
+    ports:
+      - "80:8080"
+      - "443:8443"
+    environment:
+      DISABLE_UPDATES: "true"
+      PERCONA_TEST_CHECKS_ENABLED: "false"
+    volumes:
+      - pmm-data:/srv
+    networks:
+      pmm-network:
+        ipv4_address: 192.168.100.10
+    healthcheck:
+      test: ["CMD", "curl", "-f", "-k", "https://localhost:8443/graph/"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  mysql-1:
+    image: mysql:8.0
+    container_name: mysql-1
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: test_db
+    command: 
+      - --server-id=1
+      - --log-bin=mysql-bin
+      - --binlog-format=ROW
+      - --bind-address=192.168.100.21
+      - --slow_query_log=ON
+      - --long_query_time=0
+      - --log_queries_not_using_indexes=ON
+    ports:
+      - "3311:3306"
+    volumes:
+      - mysql-1-data:/var/lib/mysql
+      - ./scripts/init-mysql.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      pmm-network:
+        ipv4_address: 192.168.100.21
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  mysql-2:
+    image: mysql:8.0
+    container_name: mysql-2
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: test_db
+    command:
+      - --server-id=2
+      - --log-bin=mysql-bin
+      - --binlog-format=ROW
+      - --bind-address=192.168.100.22
+      - --slow_query_log=ON
+      - --long_query_time=0
+      - --log_queries_not_using_indexes=ON
+    ports:
+      - "3312:3306"
+    volumes:
+      - mysql-2-data:/var/lib/mysql
+      - ./scripts/init-mysql.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      pmm-network:
+        ipv4_address: 192.168.100.22
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  mysql-3:
+    image: mysql:8.0
+    container_name: mysql-3
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: test_db
+    command:
+      - --server-id=3
+      - --log-bin=mysql-bin
+      - --binlog-format=ROW
+      - --bind-address=192.168.100.23
+      - --slow_query_log=ON
+      - --long_query_time=0
+      - --log_queries_not_using_indexes=ON
+    ports:
+      - "3313:3306"
+    volumes:
+      - mysql-3-data:/var/lib/mysql
+      - ./scripts/init-mysql.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      pmm-network:
+        ipv4_address: 192.168.100.23
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  pmm-data:
+  mysql-1-data:
+  mysql-2-data:
+  mysql-3-data:
+
+networks:
+  pmm-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.100.0/24

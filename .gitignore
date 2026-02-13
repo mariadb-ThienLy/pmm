@@ -1,0 +1,52 @@
+# Docker volumes and persistent data
+volumes/
+pmm-data/
+mysql-1-data/
+mysql-2-data/
+mysql-3-data/
+
+# Docker Compose environment files
+.env
+.env.local
+.env.*.local
+docker-compose.override.yml
+docker-compose.local.yml
+
+# Vagrant
+.vagrant/
+*.box
+
+# IDE and Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS specific
+Thumbs.db
+.directory
+
+# Temporary and log files
+*.log
+*.tmp
+*.temp
+*.pid
+
+# Backup files
+*.bak
+*.backup
+*.orig
+
+# Certificates and keys (if generated locally)
+*.crt
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Local test artifacts
+test-results/
+coverage/
+.nyc_output/
